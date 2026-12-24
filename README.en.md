@@ -10,23 +10,23 @@ I build document retrieval systems and AI agents, and I test robot navigation in
 
 **Technical lead** · 5-person industry capstone · Sogang University × 겁쟁이사자들 · Fall 2026
 
-“How have the packaging requirements changed since our last quote?” An automotive supplier needs both the new request for quotation (RFQ) and the previous reply to answer that question. I designed separate searches for the two sources so that results from one couldn’t crowd out the other.
+If a customer forecasts 30,000 parts a year, can a supplier count on that order? One of our synthetic requests for quotation explicitly said **the forecast was not a purchase commitment**. We put the source passage and its surrounding context beside the answer so the person preparing the quote could check both the number and the caveat.
 
-- I built the job queue and document worker. Reviewers can trace a claim to a PDF page or spreadsheet cell and compare an edited reply with the original AI draft.
-- A reply that arrives on Thursday shouldn’t help the model review Monday’s request. I created 24 synthetic RFQs with **72 snapshots** across intake, departmental replies, and final review. Each snapshot contains only the documents available at that point.
-- In our team’s final evaluation, the retriever found all the evidence needed for **139 of 150 questions**. The sentence selection step dropped some evidence for 11 of those, leaving **128 questions** with complete evidence in the model’s input.
+- We grouped departmental replies **by customer requirement**. If Quality says five samples and Production Engineering says seven, the reviewer can see the disagreement and send that item back for clarification.
+- To compare packaging terms across two quotes, a reviewer needs evidence from both transactions. I designed **separate searches for the current request and past replies**, then combined the results so one source couldn’t crowd out the other.
+- In our earlier chatbot project, 예봄24, we wrote evaluation questions first and sometimes found that the passages we chose didn’t fully support the answers. For OptiDocu, I **selected the passages first** and wrote questions they could answer. We used the passages to check both what reached the model and what reviewers could verify in the citations.
 
-[Project repository](https://github.com/sogang-opticore/opticore-optidocu) · [Evaluation by stage](https://github.com/sogang-opticore/opticore-optidocu/blob/bdaafb088102b643a661f89cf84552c919a935c1/experiments/final-evaluation/RESULTS.md)
+[Project repository](https://github.com/sogang-opticore/opticore-optidocu) · [Citation study](https://github.com/sogang-opticore/opticore-optidocu/blob/dev/experiments/b-retrieval/results/citation-exp4/tally.md) · [Complete evidence in model input · 128/150 questions](https://github.com/sogang-opticore/opticore-optidocu/blob/bdaafb088102b643a661f89cf84552c919a935c1/experiments/final-evaluation/RESULTS.md)
 
 ### Opticore AMR Autonomy · Learning to avoid obstacles in a warehouse
 
 **Project lead · Systems integration** · 5-person Opticore team · Sep–Dec 2026
 
-In our capstone warehouse, a robot would sometimes stop at a corner because the side wall was close, even when the path ahead was clear. After rerunning that turn every time we adjusted a rule, I proposed a follow-up project to see whether the robot could learn to avoid obstacles from simulated runs.
+In our simulated warehouse, a robot would sometimes stop at a corner because the side wall was close, even when the path ahead was clear. Each change to the avoidance rules meant another run through that corner. I proposed training the robot to avoid obstacles using data from simulated runs.
 
-- I made the training simulator and ROS 2 feed the model the four most recent LiDAR scans in the same order. I routed velocity commands from both controllers through the same relay so we could compare them under identical conditions.
-- We compared the existing controller with a learned controller on eight new routes in Gazebo. With the learned controller, the robot finished **412 of 520 runs** within 25 cm of its goal, without contact and within the 120-second limit.
-- In **16 runs**, the robot stopped in the path of an oncoming obstacle and got hit. That failed our safety criteria, so we kept the original controller.
+- **We kept A\* for route planning** and trained a model to choose how fast to move and which way to turn near obstacles. Before connecting the model, I proposed testing the existing controller with and without the command relay so we could isolate the relay’s effect.
+- The controller calculates velocity twice for every LiDAR scan. We fed the model the four latest scans with distinct timestamps in both the training simulator and ROS 2 so it wouldn’t see the same scan twice in one observation.
+- We tested the learned controller on eight new routes in Gazebo. In **412 of 520 runs**, the robot came within 25 cm of its goal without contact before the 120-second deadline. In 16 runs, it stopped in the path of an oncoming obstacle and got hit. That failed our safety criteria, so we kept the original controller.
 
 [Project repository](https://github.com/sogang-opticore/opticore-amr-autonomy) · [50-second demo](https://github.com/sogang-opticore/opticore-amr-autonomy/blob/dev/media/m6-warehouse/README.md) · [Final comparison and decision](https://github.com/sogang-opticore/opticore-amr-autonomy/blob/2a1e24f9aa7031af020abe5a5dc1ab72fed48d45/docs/closeout/README.md)
 
@@ -36,19 +36,19 @@ In our capstone warehouse, a robot would sometimes stop at a corner because the 
 
 **Project lead · Retrieval and conversation design** · 4 developers · LIKELION × ClaBi · Jul–Sep 2026, with continued development
 
-“What documents do I need?” The answer changes if the person asking is acting on behalf of a company. Our chatbot helps people find procedures and forms across six service areas using public guidance from the Korea Deposit Insurance Corporation.
+One person wants an overview of how to recover a mistaken bank transfer. Another needs the exact form to file on behalf of a company. In building a chatbot for six services offered by the Korea Deposit Insurance Corporation, we had to decide **when a follow-up question was worth asking**.
 
-- I designed a conversation flow we called Q-Form. It asks for missing details about who is applying and in what capacity, then uses them to find the right forms when the applicant asks a follow-up question.
-- I combined BM25 keyword search with FAISS vector search. Across 150 question pairs with the same reference documents, the hybrid retriever found a correct document in the top three results for **85.3% of the original questions** and **75.3% of their conversational variants**.
-- I later updated the evaluation so the chatbot had to identify the relevant service for each question itself. I also fixed a bug that showed old scores after an administrator changed the search settings.
+- Staff used to track down and edit individual answers whenever the agency changed its guidance. We built the chatbot around the agency’s documents and forms so staff could review changes and update the sources it searches.
+- I designed Q-Form to ask **only questions that could change the guidance or the form**. By default, it asks at most twice. Once someone says they represent a company, “What should I bring?” is enough to find the relevant forms. They can also skip the questions and get an answer immediately.
+- Changing the size of document chunks can give the same sentence a new chunk ID. I proposed marking **the supporting passages in the original text** and checking for them in the search results so we could compare retrieval settings against the same evidence.
 
-[Project repository](https://github.com/likelion-4MATION/4MATION) · [Paired retrieval results](https://github.com/likelion-4MATION/4MATION_archive/blob/dev/crawler/data/pair_report.md) · [Evaluation changes](https://github.com/likelion-4MATION/4MATION/pull/8)
+[Project repository](https://github.com/likelion-4MATION/4MATION) · [Passage-based evaluation](https://github.com/likelion-4MATION/4MATION/blob/dev/crawler/data/eval_chunk_report.md#L170-L193) · [Paired retrieval results](https://github.com/likelion-4MATION/4MATION_archive/blob/dev/crawler/data/pair_report.md) · [Evaluation changes](https://github.com/likelion-4MATION/4MATION/pull/8)
 
 ### Opticore AMR · Four robots in one warehouse
 
 **Project lead · A\* path planning · Fleet coordination** · 5-person capstone · Sogang University · Mar–Jun 2026
 
-I built the global route planner and fleet coordination software for a warehouse simulation in ROS 2 and Gazebo. Localization worked when we launched one robot at a time. With several robots running, their estimated positions started to drift. I traced the problem to sensor messages and coordinate frames getting mixed across robots and isolated them at launch. In one recorded warehouse run, **all four robots reached their assigned goals**.
+When two robots meet in a narrow aisle, each can end up waiting for the other to move. I built the A\* route planner and fleet coordination software in ROS 2 and Gazebo. The fleet controller sets a temporary waypoint so the lower-priority robot **retraces part of its route**. Once the other robot passes, it resumes its original trip. When we ran four robots together, I also traced a localization error to Gazebo publishing all four LiDAR streams on one topic and separated them at launch. All four robots reached their assigned goals in one recorded run.
 
 [Project repository](https://github.com/sogang-opticore/opticore-amr) · [Four-robot run](https://github.com/sogang-opticore/opticore-amr/blob/e8c9197ac2801c2770c83a7ee696b2b992d473b8/docs/fleet_f1/report.md)
 
