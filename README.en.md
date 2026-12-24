@@ -12,11 +12,20 @@ I build document retrieval systems and AI agents, and I test robot navigation in
 
 If a customer forecasts 30,000 parts a year, can a supplier count on that order? One of our synthetic requests for quotation explicitly said **the forecast was not a purchase commitment**. We put the source passage and its surrounding context beside the answer so the person preparing the quote could check both the number and the caveat.
 
-- We grouped departmental replies **by customer requirement**. If Quality says five samples and Production Engineering says seven, the reviewer can see the disagreement and send that item back for clarification.
+- We grouped departmental replies **by customer requirement**. If Quality says five samples and Production Engineering says seven, the tool flags the discrepancy for review. In a separate test of 24 pairs of replies, it detected 8 of 9 quantity conflicts (88.9% recall).
 - To compare packaging terms across two quotes, a reviewer needs evidence from both transactions. I designed **separate searches for the current request and past replies**, then combined the results so one source couldn’t crowd out the other.
 - In our earlier chatbot project, 예봄24, we wrote evaluation questions first and sometimes found that the passages we chose didn’t fully support the answers. For OptiDocu, I **selected the passages first** and wrote questions they could answer. We used the passages to check both what reached the model and what reviewers could verify in the citations.
 
-[Project repository](https://github.com/sogang-opticore/opticore-optidocu) · [Citation study](https://github.com/sogang-opticore/opticore-optidocu/blob/dev/experiments/b-retrieval/results/citation-exp4/tally.md) · [Complete evidence in model input · 128/150 questions](https://github.com/sogang-opticore/opticore-optidocu/blob/bdaafb088102b643a661f89cf84552c919a935c1/experiments/final-evaluation/RESULTS.md)
+Our team evaluated both pipelines on synthetic requests for quotation (RFQs) held out from development.
+
+| Pipeline | Final test set | Results |
+| --- | --- | --- |
+| A · Quote review and response | 16 RFQs | **93.06% requirement coverage** (67/72). The review checklist captured 58 customer requirements in full and 9 in part. |
+| B · Q&A over documents and past transactions | 8 RFQs, 150 questions | **88.6% mean evidence recall** across questions. The answer model received all required evidence for **85.3%** of questions (128/150). |
+
+For A, we excluded one of the original 73 requirements because a citation error by the generative model alone caused the omission.
+
+[Project repository](https://github.com/sogang-opticore/opticore-optidocu) · [Citation study](https://github.com/sogang-opticore/opticore-optidocu/blob/dev/experiments/b-retrieval/results/citation-exp4/tally.md) · [Final results and scoring criteria](https://github.com/sogang-opticore/opticore-optidocu/blob/bdaafb088102b643a661f89cf84552c919a935c1/experiments/final-evaluation/RESULTS.md)
 
 ### Opticore AMR Autonomy · Learning to avoid obstacles in a warehouse
 
@@ -41,6 +50,8 @@ One person wants an overview of how to recover a mistaken bank transfer. Another
 - Staff used to track down and edit individual answers whenever the agency changed its guidance. We built the chatbot around the agency’s documents and forms so staff could review changes and update the sources it searches.
 - I designed Q-Form to ask **only questions that could change the guidance or the form**. By default, it asks at most twice. Once someone says they represent a company, “What should I bring?” is enough to find the relevant forms. They can also skip the questions and get an answer immediately.
 - Changing the size of document chunks can give the same sentence a new chunk ID. I proposed marking **the supporting passages in the original text** and checking for them in the search results so we could compare retrieval settings against the same evidence.
+
+The top five results met the evidence requirements for **89.5%** of the 430 questions with annotated passages (Hit@5).
 
 [Project repository](https://github.com/likelion-4MATION/4MATION) · [Passage-based evaluation](https://github.com/likelion-4MATION/4MATION/blob/dev/crawler/data/eval_chunk_report.md#L170-L193) · [Paired retrieval results](https://github.com/likelion-4MATION/4MATION_archive/blob/dev/crawler/data/pair_report.md) · [Evaluation changes](https://github.com/likelion-4MATION/4MATION/pull/8)
 
